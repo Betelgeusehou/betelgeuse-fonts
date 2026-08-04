@@ -1,0 +1,4 @@
+{"_type": "tenant", "created_at": "2026-08-04T16:16:48.741Z", "display_name": "Betelgeuse (brand)", "is_sentinel": 1, "org_id": "betelgeuse", "restaurant_id": "brand", "timezone": "America/Chicago"}
+{"_type": "tenant", "created_at": "2026-08-04T16:16:48.567Z", "display_name": "Betelgeuse Montrose", "is_sentinel": 0, "org_id": "betelgeuse", "restaurant_id": "montrose", "timezone": "America/Chicago"}
+{"_type": "tenant", "created_at": "2026-08-04T16:16:48.823Z", "display_name": "PrimeCost prospects", "is_sentinel": 1, "org_id": "betelgeuse", "restaurant_id": "prospects", "timezone": "America/Chicago"}
+{"_type": "tenant", "created_at": "2026-08-04T16:16:48.655Z", "display_name": "Betelgeuse Washington", "is_sentinel": 0, "org_id": "betelgeuse", "restaurant_id": "washington", "timezone": "America/Chicago"}
