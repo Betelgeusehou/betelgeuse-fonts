@@ -155,9 +155,13 @@ python3 -m outcome_ledger dashboard --org-id betelgeuse \
   --title "Betelgeuse Betelgeuse" --out /tmp/ledger.html
 ```
 
-Then publish it with the Artifact tool and give Chris the link. It is a static
-snapshot — regenerate and republish (same file path, so it keeps its URL) after
-any run that resolved something.
+Then publish it with the Artifact tool. It is a static snapshot, so regenerate
+and republish after any run that resolved something.
+
+**The live link is
+`https://claude.ai/code/artifact/66756570-9355-4144-9148-0ff4f0fc07cf`.**
+Pass that as the Artifact tool's `url` so the page updates in place — Chris has
+this link; publishing without it mints a new one and his bookmark goes stale.
 
 ## Hard limits
 

@@ -151,8 +151,12 @@ python3 -m outcome_ledger dashboard --org-id betelgeuse \
 ```
 
 A single self-contained page (brand fonts embedded, light and dark) showing all
-five queries. Publish it as an Artifact and re-publish the same file path after
-any run that resolved something — it keeps its URL.
+five queries.
+
+Live: <https://claude.ai/code/artifact/66756570-9355-4144-9148-0ff4f0fc07cf>
+
+Re-publish to **that URL** after any run that resolved something, so the link
+Chris has keeps working.
 
 ## Not in v0
 
