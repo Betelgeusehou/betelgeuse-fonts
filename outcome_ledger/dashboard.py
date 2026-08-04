@@ -80,14 +80,15 @@ def render(data: dict, org_display: str | None = None) -> str:
         if r["comparable_findings"]:
             est, real = r["estimated_cents"], r["realized_cents"]
             delta = (real or 0) - (est or 0)
-            sign = "+" if delta > 0 else ""
+            # Negative variance = the agent overestimated, i.e. it promised more
+            # than the fix delivered. That is the direction worth flagging.
             accuracy_rows.append([
                 f'<code>{_esc(r["finding_type"])}</code>',
                 _esc(r["comparable_findings"]),
                 f'<span class="num">{_money(est)}</span>',
                 f'<span class="num">{_money(real)}</span>',
                 f'<span class="num {"good" if delta >= 0 else "bad"}">'
-                f'{sign}{_money(delta)[1:] if delta >= 0 else "-" + _money(-delta)[1:]}</span>',
+                f'{"+" if delta >= 0 else "-"}{_money(abs(delta))}</span>',
             ])
         else:
             accuracy_rows.append([
