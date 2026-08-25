@@ -257,6 +257,45 @@ def cmd_import(conn: sqlite3.Connection, args) -> int:
     return 0
 
 
+def cmd_ingested(conn: sqlite3.Connection, args) -> int:
+    """Query or update the ingest watermark.
+
+    `--seen <id>...` answers "which of these have I already read?", so the
+    ingester only pays to parse mail it has not seen.
+    """
+    if args.mark:
+        message_id, subject, message_date = args.mark
+        conn.execute(
+            """
+            INSERT INTO ingest_log (message_id, org_id, source, subject,
+                                    message_date, findings_found, note)
+            VALUES (?,?,?,?,?,?,?)
+            ON CONFLICT (message_id) DO UPDATE SET
+                findings_found = excluded.findings_found,
+                note           = excluded.note
+            """,
+            (message_id, args.org_id, args.source, subject, message_date,
+             args.findings or 0, args.note),
+        )
+        print(f"marked {message_id}")
+        return 0
+
+    if args.seen:
+        known = {
+            r["message_id"] for r in conn.execute(
+                f"SELECT message_id FROM ingest_log WHERE message_id IN "
+                f"({','.join('?' * len(args.seen))})", args.seen)
+        }
+        _print_json({"already_ingested": sorted(known),
+                     "new": [m for m in args.seen if m not in known]})
+        return 0
+
+    _print_json(_rows(conn.execute(
+        "SELECT * FROM ingest_log WHERE org_id = ? "
+        "ORDER BY message_date DESC LIMIT ?", (args.org_id, args.limit))))
+    return 0
+
+
 def cmd_dashboard(conn: sqlite3.Connection, args) -> int:
     out = Path(args.out)
     data = queries.report(
@@ -338,6 +377,20 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("--path")
     i.add_argument("--allow-missing", action="store_true")
     i.set_defaults(func=cmd_import)
+
+    ing = sub.add_parser("ingested",
+                         help="ingest watermark: which mail has already been read")
+    ing.add_argument("--org-id", default="betelgeuse")
+    ing.add_argument("--source", default="gmail")
+    ing.add_argument("--seen", nargs="+", metavar="MESSAGE_ID",
+                     help="report which of these message ids are new")
+    ing.add_argument("--mark", nargs=3,
+                     metavar=("MESSAGE_ID", "SUBJECT", "MESSAGE_DATE"))
+    ing.add_argument("--findings", type=int,
+                     help="how many ledger rows that message produced")
+    ing.add_argument("--note")
+    ing.add_argument("--limit", type=int, default=30)
+    ing.set_defaults(func=cmd_ingested)
 
     d = sub.add_parser("dashboard", help="render the ledger as a single HTML page")
     d.add_argument("--org-id", required=True)

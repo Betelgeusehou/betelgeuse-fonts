@@ -42,6 +42,31 @@ CREATE TABLE IF NOT EXISTS tenants (
 );
 
 -- ---------------------------------------------------------------------------
+-- Ingest log. The agents already emit their findings as daily email; the
+-- ingester turns those into rows. This records which messages have been read so
+-- a re-run does not re-read (and re-pay to parse) the same ones.
+--
+-- It is NOT the deduplication mechanism — that is the ledger's own dedup key,
+-- which holds even if the same email is processed twice. This is a cost and
+-- watermark optimisation, and a record of which message each row came from.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ingest_log (
+    message_id     TEXT NOT NULL PRIMARY KEY,   -- the Gmail message id
+    org_id         TEXT NOT NULL,
+    source         TEXT NOT NULL,               -- e.g. 'gmail'
+    subject        TEXT NOT NULL,
+    message_date   TEXT NOT NULL,
+    findings_found INTEGER NOT NULL DEFAULT 0,
+    ingested_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    note           TEXT,
+
+    CONSTRAINT ck_ingest_findings_nonneg CHECK (findings_found >= 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ingest_log_date
+    ON ingest_log (org_id, message_date DESC);
+
+-- ---------------------------------------------------------------------------
 -- The ledger.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS outcome_ledger (

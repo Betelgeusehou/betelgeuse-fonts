@@ -131,6 +131,21 @@ def render(data: dict, org_display: str | None = None) -> str:
         for r in data["dismissal_reasons"]
     ]
 
+    # The open queue. Nothing here has saved a cent yet — but it is the only
+    # part of the page anyone can act on, and acting on it is what turns an
+    # estimate into a realized number.
+    open_rows = [
+        [_esc(r["display_name"]),
+         f'<code>{_esc(r["finding_type"])}</code>',
+         _esc(r["finding_summary"]),
+         f'<span class="num">{_money(r["estimated_impact_cents"])}</span>',
+         f'<span class="dim">{_esc(r["surfaced_at"][:10])}</span>']
+        for r in data["open_findings"]
+    ]
+    open_estimated = sum(
+        r["estimated_impact_cents"] or 0 for r in data["open_findings"]
+    )
+
     floor_note = (
         f'<p class="tripwire">{unmeasured} applied finding'
         f'{"s" if unmeasured != 1 else ""} carry no confirmed number, so this '
@@ -233,9 +248,19 @@ footer {{ color:var(--dim); font-size:12.5px; margin-top:26px; line-height:1.6; 
     <p class="label">Realized savings &mdash; confirmed outcomes only, never estimates</p>
     <p class="big">{_money(total)}</p>
     <p class="sub">{open_count} finding{"s" if open_count != 1 else ""} still
-       open or awaiting approval.</p>
+       open or awaiting approval, carrying {_money(open_estimated)} of estimated
+       impact. Nothing below counts until an outcome is confirmed.</p>
     {floor_note}
   </div>
+
+  <section>
+    <h2><span class="n">&bull;</span>Open &mdash; awaiting a decision</h2>
+    <p class="why">Estimates, not savings. Each one becomes a real number the
+       moment someone confirms what happened to it &mdash; or an honest zero if
+       it was never a problem.</p>
+    {_table(["Restaurant", "Type", "Finding", "Estimated", "Surfaced"],
+            open_rows, "Nothing open. Every finding has been resolved.")}
+  </section>
 
   <section>
     <h2><span class="n">1</span>Savings to date, per restaurant</h2>
